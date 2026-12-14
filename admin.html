@@ -1,349 +1,795 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chatbot Secure Admin</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet" />
-    <style>
-        :root {
-            --bg: #050505;
-            --surface: #111111;
-            --primary: #1a6cff;
-            --primary-hover: #0047cc;
-            --text-main: #e2e8f0;
-            --text-muted: #94a3b8;
-            --border: #333333;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Base &amp; Analytics Admin — University Helpdesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --brand: #0f4c5c;
+      --brand-hover: #0b3a47;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-ink: #991b1b;
+      --err-border: #fecaca;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
 
-        body {
-            font-family: 'Sora', sans-serif;
-            background: var(--bg);
-            color: var(--text-main);
-            padding: 2rem;
-            position: relative;
-        }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--brand);
+      color: #fff;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 0; }
 
-        /* Ambient glow */
-        body::before {
-            content: '';
-            position: fixed;
-            top: -100px;
-            left: -100px;
-            width: 400px;
-            height: 400px;
-            background: #b45309;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.15;
-            z-index: -1;
-        }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            background: linear-gradient(135deg, #111111, #000000);
-            border: 1px solid #222;
-            padding: 1.5rem 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
-        }
+    .page-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 1.5rem;
-        }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .topbar p {
+      margin: 0.2rem 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
 
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: #444;
-        }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
 
-        .intent-badge {
-            display: inline-block;
-            background: rgba(26, 108, 255, 0.15);
-            color: #60a5fa;
-            padding: 0.3rem 0.6rem;
-            border-radius: 0.5rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            border: 1px solid rgba(26, 108, 255, 0.3);
-        }
+    .btn {
+      font-family: var(--font);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-        textarea {
-            width: 100%;
-            height: 80px;
-            padding: 0.8rem;
-            border: 1px solid var(--border);
-            border-radius: 0.6rem;
-            font-family: 'Sora', sans-serif;
-            font-size: 0.9rem;
-            resize: none;
-            margin-bottom: 1rem;
-            background: #1a1a1a;
-            color: #fff;
-            transition: border 0.2s;
-        }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
 
-        textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
 
-        .save-btn {
-            width: 100%;
-            background: #3b82f6;
-            color: #fff;
-            border: none;
-            padding: 0.8rem;
-            border-radius: 0.6rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
+    /* Auth Card */
+    .auth-card {
+      max-width: 440px;
+      margin: 3rem auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-card h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+    .auth-card p { margin: 0 0 1.15rem; font-size: 0.86rem; color: var(--ink-muted); }
 
-        .save-btn:hover {
-            background: #2563eb;
-        }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
 
-        .retrain-btn {
-            background: #10b981;
-            padding: 0.6rem 1.2rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #fff;
-            border-radius: 0.5rem;
-            outline: none;
-            border: 1px solid #059669;
-            cursor: pointer;
-            transition: 0.2s;
-        }
+    .input, .textarea {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 0.88rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.45;
+    }
 
-        .retrain-btn:hover {
-            background: #059669;
-        }
+    .alert {
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+    .alert-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); }
+    .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+    .alert-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
 
-        .toast {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            background: #10b981;
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-            z-index: 50;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-        }
+    /* Stats & Add Form */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
 
-        .toast.show {
-            opacity: 1;
-            transform: translateY(-10px);
-        }
-    </style>
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+    .panel-header h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+    }
+    .stat-intent {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+    .stat-rate {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-rate.good { color: var(--ok-ink); }
+    .stat-rate.low { color: var(--err-ink); }
+    .stat-sub { font-size: 0.76rem; color: var(--ink-subtle); }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    .add-full { grid-column: 1 / -1; }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-box {
+      max-width: 340px;
+      flex: 1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1rem;
+    }
+
+    .intent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .intent-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .intent-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--brand);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+    .toast-bar.show { opacity: 1; }
+
+    @media (max-width: 720px) {
+      .page-shell { padding: 1rem; }
+      .add-grid { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
+  <a href="#mainWorkspace" class="skip-link">Skip to admin workspace</a>
 
-    <div class="header" id="dashHeader" style="display: none;">
-        <div>
-            <h1 style="font-size: 1.5rem; color:#fff;">Secure Admin Gateway</h1>
-            <p style="opacity: 0.7; font-size: 0.9rem; margin-top: 0.3rem;">Alter definitions explicitly tied to
-                LogisticRegression bindings</p>
-        </div>
-        <div style="display: flex; gap: 1rem; align-items: center;">
-            <button class="retrain-btn" style="background:#8b5cf6; border-color:#7c3aed;" onclick="triggerScrape()">🌍 Scrape Website</button>
-            <button class="retrain-btn" onclick="triggerRetrain()">⚙️ Retrain AI</button>
-            <a href="index.html"
-                style="color: #fff; text-decoration: none; font-weight: 600; background: #222; padding: 0.6rem 1.2rem; border-radius: 0.5rem; border: 1px solid #333;">&#8592;
-                Back to Chat</a>
-        </div>
-    </div>
+  <div class="page-shell">
+    <header class="topbar">
+      <div>
+        <h1>University Helpdesk Admin Console</h1>
+        <p>Manage verified intent responses, rebuild local TF-IDF vectors, and audit student feedback.</p>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn">&larr; Student Chat</a>
+        <button type="button" class="btn" id="retrainBtn" hidden>Rebuild TF-IDF Vectors</button>
+        <button type="button" class="btn" id="scrapeBtn" hidden>Sync Website Data</button>
+        <button type="button" class="btn btn-danger" id="logoutBtn" hidden>Sign Out</button>
+      </div>
+    </header>
 
-    <div class="grid" id="grid">
-        <h3 style="grid-column: 1/-1; text-align: center; margin-top: 5rem; color: #3b82f6;">Authenticating Security
-            Clearance...</h3>
-    </div>
+    <main id="mainWorkspace">
+      <div id="bannerSlot"></div>
 
-    <div class="toast" id="toast">✅ Saved successfully!</div>
+      <!-- Accessible Sign-In View (replaces window.prompt) -->
+      <section id="loginView" class="auth-card" hidden>
+        <h2>Administrator Sign-In</h2>
+        <p id="loginHelp">Sign in using the configured environment administrator password (`ADMIN_PASSWORD`).</p>
+        <div id="loginError" class="alert alert-err" hidden></div>
+        <form id="loginForm">
+          <label for="adminPassword" class="field-label">Administrator Password</label>
+          <input
+            type="password"
+            id="adminPassword"
+            class="input"
+            autocomplete="current-password"
+            placeholder="Enter ADMIN_PASSWORD"
+            required
+          />
+          <div style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width: 100%; justify-content: center;">
+              Sign In
+            </button>
+          </div>
+        </form>
+      </section>
 
-    <script>
-        const API_URL = '/api/responses';
-        const RETRAIN_URL = '/api/admin/retrain';
+      <!-- Authenticated Dashboard -->
+      <div id="dashboardView" hidden>
+        <section class="panel" aria-label="Student feedback analytics">
+          <div class="panel-header">
+            <h2>Feedback Analytics</h2>
+            <span id="statsSummary" style="font-size: 0.82rem; color: var(--ink-subtle);"></span>
+          </div>
+          <div id="statsGrid" class="stats-grid"></div>
+        </section>
 
-        // Simplistic auth token approach for the frontend demo
-        let authToken = localStorage.getItem('adminToken');
-
-        async function promptAuth() {
-            if (!authToken) {
-                let pass = prompt("RESTRICTED AREA: Enter Admin Password");
-                if (pass) {
-                    try {
-                        const res = await fetch('/api/admin/login', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ password: pass })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            authToken = "Bearer " + data.token;
-                            localStorage.setItem('adminToken', authToken);
-                            initDashboard();
-                        } else {
-                            alert("Invalid Credentials!");
-                            document.getElementById('grid').innerHTML = "<h2 style='grid-column: 1/-1; text-align:center; color: #ef4444;'>🚫 401 Unauthorized</h2>";
-                        }
-                    } catch(e) {
-                        alert("Network authentication drop.");
-                    }
-                } else {
-                    document.getElementById('grid').innerHTML = "<h2 style='grid-column: 1/-1; text-align:center; color: #ef4444;'>🚫 401 Unauthorized</h2>";
-                }
-            } else {
-                initDashboard();
-            }
-        }
-
-        async function initDashboard() {
-            document.getElementById('dashHeader').style.display = 'flex';
-            try {
-                const res = await fetch(API_URL, { headers: { 'Authorization': authToken } });
-                if (res.status === 401) {
-                    localStorage.removeItem('adminToken');
-                    authToken = null;
-                    promptAuth();
-                    return;
-                }
-
-                const data = await res.json();
-                const grid = document.getElementById('grid');
-                grid.innerHTML = '';
-
-                // Load Stats Widget
-                try {
-                    const statsRes = await fetch('/api/admin/stats', { headers: { 'Authorization': authToken } });
-                    if(statsRes.ok) {
-                        const stats = await statsRes.json();
-                        let statsHtml = '<div style="grid-column: 1/-1; margin-bottom:1rem; padding:1.5rem; background:linear-gradient(135deg, #161b22, #0d1117); border:1px solid #30363d; border-radius:1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">';
-                        statsHtml += '<h2 style="color:#10b981; margin-bottom:1.2rem; font-size:1.2rem;">📊 Live Feedback Analytics</h2>';
-                        statsHtml += '<div style="display:flex; gap:1.2rem; flex-wrap:wrap;">';
-                        stats.forEach(stat => {
-                            let rate = stat.total > 0 ? Math.round((stat.positive / stat.total) * 100) : 0;
-                            statsHtml += `<div style="background:#0a0a0a; padding:1rem; border-radius:0.5rem; border:1px solid #333; flex:1; min-width:140px; text-align:center;">
-                                <div style="font-size:0.75rem; color:#94a3b8; font-family: monospace; margin-bottom:0.4rem;">[${stat.intent}]</div>
-                                <div style="font-size:1.8rem; font-weight:bold; color:${rate >= 50 ? '#10b981' : '#ef4444'}; text-shadow: 0 0 10px ${rate >= 50 ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'};">${rate}%</div>
-                                <div style="font-size:0.75rem; color:#64748b; margin-top:0.3rem;">${stat.positive}/${stat.total} Helpful</div>
-                            </div>`;
-                        });
-                        if(stats.length === 0) statsHtml += "<p style='color:#64748b; font-size:0.9rem;'>No feedback metrics recorded yet.</p>";
-                        statsHtml += '</div></div>';
-                        grid.innerHTML += statsHtml;
-                    }
-                } catch(e) {}
-
-                data.forEach(item => {
-                    grid.innerHTML += `
-            <div class="card">
-              <div class="intent-badge">[${item.intent}]</div>
-              <textarea id="val-${item.intent}" placeholder="Response template...">${item.response || ''}</textarea>
-              <button class="save-btn" onclick="saveData('${item.intent}')">Save Parameters</button>
+        <section class="panel" aria-label="Add custom intent">
+          <div class="panel-header">
+            <h2>Add New Topic or Intent</h2>
+          </div>
+          <form id="addIntentForm" class="add-grid">
+            <div>
+              <label for="newIntentKey" class="field-label">Intent Identifier (lowercase, a-z / _ / -)</label>
+              <input type="text" id="newIntentKey" class="input" placeholder="e.g. convocation" pattern="[a-z0-9_\-]{2,50}" required />
             </div>
-          `;
-                });
-            } catch (e) {
-                document.getElementById('grid').innerHTML = '<p style="color: #ef4444; grid-column:1/-1; text-align:center;">Fatal: Could not connect to internal API layer. Boot app.py.</p>';
-            }
+            <div>
+              <label for="newTrainingPhrases" class="field-label">Sample Questions (comma-separated, optional)</label>
+              <input type="text" id="newTrainingPhrases" class="input" placeholder="e.g. when is convocation, degree ceremony" />
+            </div>
+            <div class="add-full">
+              <label for="newIntentResponse" class="field-label">Verified Institutional Answer</label>
+              <textarea id="newIntentResponse" class="textarea" placeholder="Enter factual university policy or campus details..." required></textarea>
+            </div>
+            <div class="add-full">
+              <button type="submit" class="btn btn-primary" id="addIntentBtn">Create Topic &amp; Index</button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-label="Knowledge base entries">
+          <div class="toolbar-row">
+            <h2 style="margin: 0; font-size: 1rem;">Knowledge Base Responses (<span id="intentCount">0</span>)</h2>
+            <input type="search" id="searchFilter" class="input search-box" placeholder="Filter by topic or response text..." aria-label="Filter knowledge base" />
+          </div>
+          <div id="cardsGrid" class="cards-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-bar" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TOKEN_KEY = "cu_admin_jwt_v2";
+      const PROTECTED_INTENTS = new Set(["general", "fallback"]);
+
+      const loginViewEl = document.getElementById("loginView");
+      const dashboardViewEl = document.getElementById("dashboardView");
+      const loginFormEl = document.getElementById("loginForm");
+      const adminPasswordEl = document.getElementById("adminPassword");
+      const loginErrorEl = document.getElementById("loginError");
+      const loginHelpEl = document.getElementById("loginHelp");
+      const loginSubmitBtnEl = document.getElementById("loginSubmitBtn");
+      const bannerSlotEl = document.getElementById("bannerSlot");
+
+      const retrainBtnEl = document.getElementById("retrainBtn");
+      const scrapeBtnEl = document.getElementById("scrapeBtn");
+      const logoutBtnEl = document.getElementById("logoutBtn");
+
+      const statsGridEl = document.getElementById("statsGrid");
+      const statsSummaryEl = document.getElementById("statsSummary");
+      const addIntentFormEl = document.getElementById("addIntentForm");
+      const cardsGridEl = document.getElementById("cardsGrid");
+      const intentCountEl = document.getElementById("intentCount");
+      const searchFilterEl = document.getElementById("searchFilter");
+      const toastEl = document.getElementById("toast");
+
+      let authToken = sessionStorage.getItem(TOKEN_KEY) || "";
+      let cachedResponses = [];
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+      }
+
+      function showBanner(type, text) {
+        bannerSlotEl.innerHTML = "";
+        if (!text) return;
+        const div = document.createElement("div");
+        div.className = "alert " + (type === "err" ? "alert-err" : type === "warn" ? "alert-warn" : "alert-ok");
+        div.textContent = text;
+        bannerSlotEl.appendChild(div);
+      }
+
+      function setAuthedUI(isAuthed) {
+        loginViewEl.hidden = isAuthed;
+        dashboardViewEl.hidden = !isAuthed;
+        retrainBtnEl.hidden = !isAuthed;
+        scrapeBtnEl.hidden = !isAuthed;
+        logoutBtnEl.hidden = !isAuthed;
+      }
+
+      function clearToken() {
+        authToken = "";
+        sessionStorage.removeItem(TOKEN_KEY);
+      }
+
+      async function checkHealthConfig() {
+        try {
+          const res = await fetch("/health");
+          if (!res.ok) return;
+          const data = await res.json();
+          const configured = Boolean(data.features && data.features.admin_configured);
+          if (!configured) {
+            showBanner(
+              "warn",
+              "Administrator login is disabled on this server because ADMIN_PASSWORD and JWT_SECRET are not set in the environment."
+            );
+            loginHelpEl.textContent = "Server returned admin_configured=false (expected fail-closed HTTP 503 behavior).";
+          }
+        } catch (err) {
+          showBanner("err", "Unable to connect to backend /health endpoint.");
+        }
+      }
+
+      function renderStats(stats) {
+        statsGridEl.innerHTML = "";
+        if (!Array.isArray(stats) || !stats.length) {
+          statsSummaryEl.textContent = "No ratings logged yet";
+          const empty = document.createElement("p");
+          empty.style.margin = "0";
+          empty.style.fontSize = "0.86rem";
+          empty.style.color = "var(--ink-subtle)";
+          empty.textContent = "Feedback ratings submitted by students will appear here.";
+          statsGridEl.appendChild(empty);
+          return;
         }
 
-        async function saveData(intent) {
-            const btn = event.target;
-            const originalText = btn.innerText;
-            btn.innerText = 'Synchronizing...';
-            btn.style.opacity = '0.7';
+        let totalRatings = 0;
+        let totalPositive = 0;
+        stats.forEach((stat) => {
+          totalRatings += stat.total || 0;
+          totalPositive += stat.positive || 0;
+          const rate = stat.total > 0 ? Math.round((stat.positive / stat.total) * 100) : 0;
 
-            const text = document.getElementById(`val-${intent}`).value;
+          const card = document.createElement("div");
+          card.className = "stat-box";
+
+          const intentEl = document.createElement("div");
+          intentEl.className = "stat-intent";
+          intentEl.textContent = "[" + stat.intent + "]";
+
+          const rateEl = document.createElement("div");
+          rateEl.className = "stat-rate " + (rate >= 50 ? "good" : "low");
+          rateEl.textContent = rate + "%";
+
+          const subEl = document.createElement("div");
+          subEl.className = "stat-sub";
+          subEl.textContent = stat.positive + " / " + stat.total + " helpful";
+
+          card.appendChild(intentEl);
+          card.appendChild(rateEl);
+          card.appendChild(subEl);
+          statsGridEl.appendChild(card);
+        });
+
+        const overall = totalRatings ? Math.round((totalPositive / totalRatings) * 100) : 0;
+        statsSummaryEl.textContent = totalRatings + " total ratings (" + overall + "% helpful)";
+      }
+
+      function renderResponseCards(items) {
+        cardsGridEl.innerHTML = "";
+        const query = searchFilterEl.value.trim().toLowerCase();
+        const filtered = items.filter((item) => {
+          if (!query) return true;
+          return (
+            item.intent.toLowerCase().includes(query) ||
+            (item.response || "").toLowerCase().includes(query)
+          );
+        });
+
+        intentCountEl.textContent = String(filtered.length);
+        if (!filtered.length) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--ink-subtle)";
+          empty.textContent = "No matching topics found.";
+          cardsGridEl.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "intent-card";
+
+          const top = document.createElement("div");
+          top.className = "intent-card-top";
+
+          const tag = document.createElement("span");
+          tag.className = "intent-tag";
+          tag.textContent = "[" + item.intent + "]";
+          top.appendChild(tag);
+
+          if (!PROTECTED_INTENTS.has(item.intent)) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger";
+            delBtn.style.padding = "0.28rem 0.6rem";
+            delBtn.style.fontSize = "0.75rem";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => handleDelete(item.intent, delBtn));
+            top.appendChild(delBtn);
+          }
+
+          const textarea = document.createElement("textarea");
+          textarea.className = "textarea";
+          textarea.maxLength = 4000;
+          textarea.setAttribute("aria-label", "Response for " + item.intent);
+          textarea.value = item.response || "";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-primary";
+          saveBtn.textContent = "Save Response";
+          saveBtn.addEventListener("click", async () => {
+            const updatedText = textarea.value.trim();
+            if (!updatedText) {
+              showToast("Response text cannot be empty.");
+              return;
+            }
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
             try {
-                await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': authToken },
-                    body: JSON.stringify({ intent: intent, response: text })
-                });
-                showToast("✅ Template Indexed.");
-            } catch (e) {
-                alert("Error syncing database: " + e);
+              const res = await fetch("/api/responses", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: "Bearer " + authToken,
+                },
+                body: JSON.stringify({ intent: item.intent, response: updatedText }),
+              });
+              if (res.status === 401) {
+                clearToken();
+                setAuthedUI(false);
+                return;
+              }
+              const payload = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(payload.error || "Save failed");
+              item.response = updatedText;
+              showToast("Updated [" + item.intent + "]");
+            } catch (err) {
+              showToast(err.message || "Error saving entry");
             } finally {
-                btn.innerText = originalText;
-                btn.style.opacity = '1';
+              saveBtn.disabled = false;
+              saveBtn.textContent = "Save Response";
             }
-        }
+          });
 
-        async function triggerRetrain() {
-            if (!confirm("Warning: Rebuilding the matrix will reallocate the LogisticRegression model weights utilizing backend SQLite datasets. This may take a few seconds. Proceed?")) return;
-            try {
-                const res = await fetch(RETRAIN_URL, { method: 'POST', headers: { 'Authorization': authToken } });
-                if (res.ok) {
-                    showToast("🤖 Core Re-trained Successfully!");
-                } else {
-                    alert("Fatal Model Error.");
-                }
-            } catch (e) {
-                alert('HTTP Drop: ' + e);
-            }
-        }
+          card.appendChild(top);
+          card.appendChild(textarea);
+          card.appendChild(saveBtn);
+          cardsGridEl.appendChild(card);
+        });
+      }
 
-        async function triggerScrape() {
-            if (!confirm("Warning: This will perform an active sweep of over 10 endpoints on cuchd.in. It takes 10-20 seconds. Proceed?")) return;
-            const btn = document.querySelector('.retrain-btn[style*="background:#8b5cf6"]');
-            btn.innerText = 'Scraping live info...';
-            try {
-                const res = await fetch('/api/admin/scrape', { method: 'POST', headers: { 'Authorization': authToken } });
-                if (res.ok) {
-                    showToast("🌍 Core DB Synced To Live Web!");
-                    setTimeout(() => location.reload(), 1500);
-                } else {
-                    alert("Scraping Protocol Failed.");
-                }
-            } catch (e) {
-                alert('HTTP Drop: ' + e);
-            } finally {
-                btn.innerText = '🌍 Scrape Website';
-            }
+      async function handleDelete(intentName, btn) {
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+        try {
+          const res = await fetch("/api/responses/" + encodeURIComponent(intentName), {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + authToken },
+          });
+          if (res.status === 401) {
+            clearToken();
+            setAuthedUI(false);
+            return;
+          }
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(payload.error || "Delete failed");
+          cachedResponses = cachedResponses.filter((x) => x.intent !== intentName);
+          renderResponseCards(cachedResponses);
+          showToast("Deleted [" + intentName + "]");
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Delete";
+          showToast(err.message || "Could not delete topic");
         }
+      }
 
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            if (msg) t.innerText = msg;
-            t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3000);
+      async function loadDashboard() {
+        showBanner("", "");
+        try {
+          const [respRes, statsRes] = await Promise.all([
+            fetch("/api/responses", { headers: { Authorization: "Bearer " + authToken } }),
+            fetch("/api/admin/stats", { headers: { Authorization: "Bearer " + authToken } }),
+          ]);
+
+          if (respRes.status === 401 || statsRes.status === 401) {
+            clearToken();
+            setAuthedUI(false);
+            await checkHealthConfig();
+            return;
+          }
+          if (!respRes.ok) throw new Error("Failed to load responses (HTTP " + respRes.status + ")");
+
+          cachedResponses = await respRes.json();
+          const stats = statsRes.ok ? await statsRes.json() : [];
+
+          setAuthedUI(true);
+          renderStats(stats);
+          renderResponseCards(cachedResponses);
+        } catch (err) {
+          showBanner("err", err.message || "Unable to load admin workspace.");
         }
+      }
 
-        window.onload = promptAuth;
-    </script>
+      loginFormEl.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        loginErrorEl.hidden = true;
+        loginSubmitBtnEl.disabled = true;
+        loginSubmitBtnEl.textContent = "Authenticating...";
+
+        try {
+          const res = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: adminPasswordEl.value }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || "Sign-in failed (HTTP " + res.status + ")");
+          }
+          authToken = data.token;
+          sessionStorage.setItem(TOKEN_KEY, authToken);
+          adminPasswordEl.value = "";
+          await loadDashboard();
+        } catch (err) {
+          loginErrorEl.textContent = err.message;
+          loginErrorEl.hidden = false;
+        } finally {
+          loginSubmitBtnEl.disabled = false;
+          loginSubmitBtnEl.textContent = "Sign In";
+        }
+      });
+
+      addIntentFormEl.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const intent = document.getElementById("newIntentKey").value.trim().toLowerCase();
+        const response = document.getElementById("newIntentResponse").value.trim();
+        const rawPhrases = document.getElementById("newTrainingPhrases").value;
+        const training_phrases = rawPhrases
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        try {
+          const res = await fetch("/api/responses", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + authToken,
+            },
+            body: JSON.stringify({ intent, response, training_phrases }),
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(payload.error || "Failed to add topic");
+          addIntentFormEl.reset();
+          showToast("Topic [" + intent + "] added and indexed");
+          await loadDashboard();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      searchFilterEl.addEventListener("input", () => renderResponseCards(cachedResponses));
+
+      retrainBtnEl.addEventListener("click", async () => {
+        retrainBtnEl.disabled = true;
+        retrainBtnEl.textContent = "Rebuilding...";
+        try {
+          const res = await fetch("/api/admin/retrain", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + authToken },
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(payload.error || "Retrain failed");
+          showToast(payload.status || "TF-IDF index updated");
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          retrainBtnEl.disabled = false;
+          retrainBtnEl.textContent = "Rebuild TF-IDF Vectors";
+        }
+      });
+
+      scrapeBtnEl.addEventListener("click", async () => {
+        scrapeBtnEl.disabled = true;
+        scrapeBtnEl.textContent = "Syncing...";
+        try {
+          const res = await fetch("/api/admin/scrape", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + authToken },
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(payload.error || "Sync failed");
+          showToast(payload.status || "Sync completed");
+          await loadDashboard();
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          scrapeBtnEl.disabled = false;
+          scrapeBtnEl.textContent = "Sync Website Data";
+        }
+      });
+
+      logoutBtnEl.addEventListener("click", () => {
+        clearToken();
+        setAuthedUI(false);
+        showToast("Signed out.");
+        checkHealthConfig();
+      });
+
+      if (authToken) {
+        loadDashboard();
+      } else {
+        setAuthedUI(false);
+        checkHealthConfig();
+      }
+    })();
+  </script>
 </body>
-
 </html>

@@ -3,8 +3,10 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environment variables
+# Environment variables & local secrets
 .env
+.env.*
+!.env.example
 
 # Database files
 *.db
@@ -15,19 +17,21 @@ university.db
 *.pkl
 model.pkl
 
+# Test caches & temporary artifacts
+.pytest_cache/
+artifacts/
+
 # Virtual Environments
 venv/
 env/
 .venv/
 
-# Report
+# Coursework reports & viva notes
 *.docx
 *.pdf
 *.pptx
 Semester Project Report.pdf
 Final Project Report.docx
 Chatbot.pptx
-
-# Viva Questions
-*.md
+VIVA_QUESTIONS.md
 Viva Questions.md

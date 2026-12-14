@@ -1,6 +1,11 @@
-import sys
 import os
+import sys
+import tempfile
 
-# Ensure the project root is on sys.path so that pytest can import
-# top-level modules like `app` and `nlp_model` from the tests/ subdirectory.
-sys.path.insert(0, os.path.dirname(__file__))
+# Ensure project root is importable
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT_DIR)
+
+# Isolate automated tests from any local working university.db before importing `app`
+_TEST_TMP_DIR = tempfile.mkdtemp(prefix="university_chatbot_pytest_")
+os.environ.setdefault("UNIVERSITY_DB_PATH", os.path.join(_TEST_TMP_DIR, "test_university.db"))

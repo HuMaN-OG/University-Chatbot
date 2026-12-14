@@ -14,11 +14,13 @@
 
 ### 📸 Application Interface Previews
 
-| Student Q&A Dialogue | Sanitized Admin Dashboard |
-|---|---|
-| ![Student Q&A Demo](docs/screenshots/student_qa_demo.svg) | ![Admin Dashboard Sanitized](docs/screenshots/admin_dashboard_sanitized.svg) |
+Real browser screenshots verified via Chromium Playwright (`python tools/browser_smoke.py`):
 
-**Local run tip:** Follow [Getting Started](#-getting-started). Replace the example admin password and JWT secret in your own `.env`, and never commit that file. Open `http://localhost:5000` and use `/admin.html` for the admin panel.
+| Student Chat Desktop | Admin Console (Sanitized) | Mobile Responsive Drawer |
+|---|---|---|
+| ![Student Chat Desktop](docs/screenshots/student_chat_desktop.png) | ![Admin Console](docs/screenshots/admin_console_desktop.png) | ![Mobile Responsive](docs/screenshots/student_chat_mobile.png) |
+
+**Local run tip:** Follow [Getting Started](#-getting-started). Replace the example admin password and JWT secret in your own `.env`, and never commit that file. Open `http://127.0.0.1:5000` and use `/admin.html` for the admin console, or `/health` for service diagnostics.
 
 ---
 
@@ -179,6 +181,9 @@ ADMIN_PASSWORD=...
 ---
 
 ## 📡 API Reference
+
+### `GET /health`
+Returns database connectivity (`sqlite` or `postgresql`), indexed topic count, local/Pinecone NLP mode, and whether Groq RAG and admin credentials are configured (without exposing secret values).
 
 ### `POST /chat`
 Send a user message and receive a chatbot response.
